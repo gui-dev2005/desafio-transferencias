@@ -1,0 +1,32 @@
+:root {
+  --cor-primaria: #14532d;
+  --cor-primaria-hover: #0f3f22;
+  --cor-fundo: #f4f6f5;
+  --cor-superficie: #ffffff;
+  --cor-borda: #cbd5d0;
+  --cor-texto: #1c2521;
+  --cor-texto-suave: #55635c;
+  --cor-erro: #b42318;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--cor-fundo);
+  color: var(--cor-texto);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.5;
+}
+
+h1 {
+  margin: 0 0 0.25rem;
+  font-size: 1.5rem;
+}
+
+:focus-visible {
+  outline: 3px solid #4ade80;
+  outline-offset: 2px;
+}
