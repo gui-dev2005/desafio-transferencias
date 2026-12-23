@@ -1,0 +1,42 @@
+<h1>Extrato de agendamentos</h1>
+<p class="descricao">Do mais recente para o mais antigo.</p>
+
+@if (carregando()) {
+  <p>Carregando...</p>
+} @else if (erro(); as mensagem) {
+  <app-alerta [mensagem]="mensagem" (fechar)="erro.set(null)" />
+} @else {
+  <div class="tabela-container">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Origem</th>
+          <th scope="col">Destino</th>
+          <th scope="col" class="numero">Valor</th>
+          <th scope="col" class="numero">Taxa</th>
+          <th scope="col">Agendado em</th>
+          <th scope="col">Transferência em</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (transferencia of transferencias(); track transferencia.id) {
+          <tr>
+            <td>{{ transferencia.contaOrigem }}</td>
+            <td>{{ transferencia.contaDestino }}</td>
+            <td class="numero">{{ transferencia.valor | currency: 'BRL' }}</td>
+            <td class="numero">{{ transferencia.taxa | currency: 'BRL' }}</td>
+            <td>{{ transferencia.dataAgendamento | date: 'dd/MM/yyyy' }}</td>
+            <td>{{ transferencia.dataTransferencia | date: 'dd/MM/yyyy' }}</td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="6" class="vazio">
+              Nenhum agendamento cadastrado.
+              <a routerLink="/agendamento">Agendar transferência</a>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

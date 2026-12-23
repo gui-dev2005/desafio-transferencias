@@ -1,0 +1,47 @@
+.descricao {
+  margin: 0 0 1.5rem;
+  color: var(--cor-texto-suave);
+}
+
+.tabela-container {
+  overflow-x: auto;
+  border: 1px solid var(--cor-borda);
+  border-radius: 8px;
+  background: var(--cor-superficie);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+th,
+td {
+  padding: 0.75rem 1rem;
+  text-align: left;
+  white-space: nowrap;
+}
+
+th {
+  color: var(--cor-texto-suave);
+  font-size: 0.875rem;
+}
+
+td {
+  border-top: 1px solid var(--cor-borda);
+}
+
+.numero {
+  text-align: right;
+}
+
+.vazio {
+  padding: 2rem 1rem;
+  text-align: center;
+  white-space: normal;
+}
+
+a {
+  color: var(--cor-primaria);
+}
