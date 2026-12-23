@@ -1,0 +1,4 @@
+<div class="alerta" [class.sucesso]="tipo() === 'sucesso'" role="alert">
+  <span>{{ mensagem() }}</span>
+  <button type="button" aria-label="Fechar alerta" (click)="fechar.emit()">&times;</button>
+</div>
