@@ -11,7 +11,7 @@ App: http://localhost:4200
 
 API: http://localhost:8080/swagger-ui/index.html
 
-Sem Docker: `./mvnw spring-boot:run` e `npm ci && npm start`
+Sem Docker: `./mvnw spring-boot:run` em `backend` e `npm ci && npm start` em `frontend`
 
 ## Usuários (senha `Demo@123`)
 - ana@example.com: 0012345678
@@ -23,3 +23,11 @@ Sem Docker: `./mvnw spring-boot:run` e `npm ci && npm start`
 - Taxas em enum, com BigDecimal
 - Conta bloqueada ao agendar: evita gasto duplo
 - Extrato mostra só a conta logada
+- Angular: framework em que tenho mais prática
+
+## Testes
+54 automatizados, todos passando:
+- Back-end (38): JUnit 5, Mockito, MockMvc e ArchUnit. `./mvnw test`
+- Front-end (16): Vitest. `npm test`
+
+Cobrem limites das taxas, saldo, login, status HTTP e dois agendamentos simultâneos. O fluxo também foi validado manualmente nas telas.
