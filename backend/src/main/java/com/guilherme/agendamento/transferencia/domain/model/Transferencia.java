@@ -17,4 +17,27 @@ public class Transferencia {
     private final BigDecimal taxa;
     private final LocalDate dataTransferencia;
     private final LocalDate dataAgendamento;
+
+    public BigDecimal getTotal() {
+    return valor.add(taxa);
+}
+
+public StatusTransferencia statusPara(Conta conta, LocalDate hoje) {
+    if (contaOrigem.equals(conta)) {
+        return jaOcorreu(hoje) ? StatusTransferencia.ENVIADA : StatusTransferencia.A_ENVIAR;
+    }
+    return jaOcorreu(hoje) ? StatusTransferencia.RECEBIDA : StatusTransferencia.A_RECEBER;
+}
+
+/** Quem envia é debitado ao agendar; quem recebe é creditado na data. */
+public BigDecimal impactoNoSaldo(Conta conta, LocalDate hoje) {
+    if (contaOrigem.equals(conta)) {
+        return getTotal().negate();
+    }
+    return jaOcorreu(hoje) ? valor : BigDecimal.ZERO;
+}
+
+private boolean jaOcorreu(LocalDate hoje) {
+    return !dataTransferencia.isAfter(hoje);
+}
 }
