@@ -32,6 +32,7 @@ describe('ExtratoComponent', () => {
   });
 
   async function responder(transferencias: Transferencia[]): Promise<string> {
+    http.expectOne('http://localhost:8080/api/conta').flush({ conta: '0012345678', saldo: 10000 });
     http.expectOne('http://localhost:8080/api/transferencias').flush(transferencias);
     await fixture.whenStable();
     return fixture.nativeElement.textContent;
@@ -47,12 +48,14 @@ describe('ExtratoComponent', () => {
         taxa: 12,
         dataTransferencia: '2026-12-28',
         dataAgendamento: '2026-12-23',
+        status: 'A_ENVIAR',
       },
     ]);
 
     expect(texto).toContain('0012345678');
     expect(texto).toContain('1.000,00');
     expect(texto).toContain('28/12/2026');
+    expect(texto).toContain('A enviar');
   });
 
   it('deve avisar quando não houver agendamentos', async () => {

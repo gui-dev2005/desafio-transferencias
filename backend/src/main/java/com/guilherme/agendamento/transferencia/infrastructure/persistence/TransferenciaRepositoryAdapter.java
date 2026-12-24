@@ -1,6 +1,7 @@
 package com.guilherme.agendamento.transferencia.infrastructure.persistence;
 
 import com.guilherme.agendamento.transferencia.application.port.TransferenciaRepository;
+import com.guilherme.agendamento.transferencia.domain.model.Conta;
 import com.guilherme.agendamento.transferencia.domain.model.Transferencia;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
@@ -20,8 +21,10 @@ public class TransferenciaRepositoryAdapter implements TransferenciaRepository {
     }
 
     @Override
-    public List<Transferencia> listarTodas() {
-        return jpaRepository.findAllByOrderByIdDesc().stream()
+    public List<Transferencia> listarPorConta(Conta conta) {
+        return jpaRepository
+                .findAllByContaOrigemOrContaDestinoOrderByIdDesc(conta.getNumero(), conta.getNumero())
+                .stream()
                 .map(TransferenciaEntity::paraModel)
                 .collect(Collectors.toList());
     }

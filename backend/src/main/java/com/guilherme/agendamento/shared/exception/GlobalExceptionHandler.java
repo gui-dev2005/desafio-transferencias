@@ -13,6 +13,12 @@ import java.util.Map;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+    @ExceptionHandler(CredenciaisInvalidasException.class)
+    @ResponseStatus(HttpStatus.UNAUTHORIZED)
+    public ErroResponse tratarCredenciaisInvalidas(CredenciaisInvalidasException ex) {
+        return new ErroResponse(ex.getMessage(), Map.of());
+    }
+
     @ExceptionHandler(RegraNegocioException.class)
     @ResponseStatus(HttpStatus.UNPROCESSABLE_ENTITY)
     public ErroResponse tratarRegraNegocio(RegraNegocioException ex) {

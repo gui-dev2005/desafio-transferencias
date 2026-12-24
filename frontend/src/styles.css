@@ -30,3 +30,75 @@ h1 {
   outline: 3px solid #4ade80;
   outline-offset: 2px;
 }
+
+.cartao {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 1.5rem;
+  border: 1px solid var(--cor-borda);
+  border-radius: 8px;
+  background: var(--cor-superficie);
+}
+
+.cartao-estreito {
+  max-width: 420px;
+}
+
+.descricao {
+  margin: 0 0 1.5rem;
+  color: var(--cor-texto-suave);
+}
+
+.rodape {
+  margin: 1rem 0 0;
+  text-align: center;
+}
+
+.rodape a {
+  color: var(--cor-primaria);
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-bottom: 0.5rem;
+}
+
+.campo label {
+  font-weight: 600;
+}
+
+.campo input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--cor-borda);
+  border-radius: 6px;
+  font: inherit;
+}
+
+.campo input[aria-invalid='true'] {
+  border-color: var(--cor-erro);
+}
+
+.campo .erro {
+  min-height: 1.25rem;
+  color: var(--cor-erro);
+}
+
+.botao {
+  width: 100%;
+  min-height: 44px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--cor-primaria);
+  color: #ffffff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.botao:disabled {
+  opacity: 0.6;
+}

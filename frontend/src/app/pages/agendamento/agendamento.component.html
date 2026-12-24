@@ -2,31 +2,14 @@
   <h1>Agendar transferência</h1>
   <p class="descricao">A taxa é calculada conforme a data escolhida, com limite de 50 dias.</p>
 
+  <app-resumo-conta />
+
   @if (alerta(); as aviso) {
     <app-alerta [tipo]="aviso.tipo" [mensagem]="aviso.mensagem" (fechar)="alerta.set(null)" />
   }
 
   <form [formGroup]="form" (ngSubmit)="agendar()" novalidate>
-    <div class="campo">
-      <label for="contaOrigem">Conta de origem</label>
-      <input
-        id="contaOrigem"
-        type="text"
-        inputmode="numeric"
-        maxlength="10"
-        placeholder="0000000000"
-        formControlName="contaOrigem"
-        [attr.aria-invalid]="campoInvalido('contaOrigem')"
-        aria-describedby="erroContaOrigem"
-      />
-      <small id="erroContaOrigem" class="erro">
-        @if (campoInvalido('contaOrigem')) {
-          Informe os 10 dígitos da conta de origem
-        }
-      </small>
-    </div>
-
-    <div class="campo">
+    <div class="campo campo-inteiro">
       <label for="contaDestino">Conta de destino</label>
       <input
         id="contaDestino"
@@ -81,7 +64,18 @@
       </small>
     </div>
 
-    <button type="submit" [disabled]="enviando()">
+    <div class="previa" aria-live="polite">
+      @if (previa()?.simulacao; as simulacao) {
+        <span>Taxa: <strong>{{ simulacao.taxa | currency: 'BRL' }}</strong></span>
+        <span>Total a debitar: <strong>{{ simulacao.total | currency: 'BRL' }}</strong></span>
+      } @else if (previa()?.erro; as erro) {
+        <span class="previa-erro">{{ erro }}</span>
+      } @else {
+        <span>Informe o valor e a data para ver a taxa.</span>
+      }
+    </div>
+
+    <button type="submit" class="botao" [disabled]="enviando()">
       {{ enviando() ? 'Agendando...' : 'Agendar' }}
     </button>
   </form>

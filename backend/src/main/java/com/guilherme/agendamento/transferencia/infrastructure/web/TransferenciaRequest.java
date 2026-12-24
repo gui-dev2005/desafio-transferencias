@@ -16,10 +16,6 @@ import java.time.LocalDate;
 @AllArgsConstructor
 public class TransferenciaRequest {
 
-    @NotNull(message = "Conta de origem é obrigatória")
-    @Pattern(regexp = "\\d{10}", message = "Conta de origem deve ter 10 dígitos")
-    private String contaOrigem;
-
     @NotNull(message = "Conta de destino é obrigatória")
     @Pattern(regexp = "\\d{10}", message = "Conta de destino deve ter 10 dígitos")
     private String contaDestino;

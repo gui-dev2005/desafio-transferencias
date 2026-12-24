@@ -17,10 +17,16 @@ describe('AgendamentoComponent', () => {
 
     fixture = TestBed.createComponent(AgendamentoComponent);
     http = TestBed.inject(HttpTestingController);
+    fixture.detectChanges();
+    responderConta(10000);
     await fixture.whenStable();
   });
 
   afterEach(() => http.verify());
+
+  function responderConta(saldo: number): void {
+    http.expectOne('http://localhost:8080/api/conta').flush({ conta: '0012345678', saldo });
+  }
 
   function preencher(campo: string, valor: string): void {
     const input: HTMLInputElement = fixture.nativeElement.querySelector(`#${campo}`);
@@ -29,7 +35,6 @@ describe('AgendamentoComponent', () => {
   }
 
   function preencherFormulario(): void {
-    preencher('contaOrigem', '0012345678');
     preencher('contaDestino', '9876543210');
     preencher('valor', '1000');
     preencher('dataTransferencia', '2026-12-28');
@@ -44,20 +49,32 @@ describe('AgendamentoComponent', () => {
     await enviar();
 
     http.expectNone(url);
-    expect(fixture.nativeElement.textContent).toContain('Informe os 10 dígitos da conta de origem');
+    expect(fixture.nativeElement.textContent).toContain('Informe os 10 dígitos da conta de destino');
   });
 
-  it('deve agendar e exibir a taxa calculada', async () => {
+  it('deve exibir a taxa e o total antes de agendar', async () => {
+    preencherFormulario();
+    await new Promise((continuar) => setTimeout(continuar, 350));
+
+    http.expectOne(`${url}/simulacao`).flush({ taxa: 12, total: 1012 });
+    await fixture.whenStable();
+
+    expect(fixture.nativeElement.querySelector('.previa').textContent).toContain('1,012.00');
+  });
+
+  it('deve agendar, exibir a taxa e atualizar o saldo', async () => {
     preencherFormulario();
     await enviar();
 
     const requisicao = http.expectOne(url);
     expect(requisicao.request.method).toBe('POST');
-    expect(requisicao.request.body.contaOrigem).toBe('0012345678');
+    expect(requisicao.request.body.contaDestino).toBe('9876543210');
     requisicao.flush({ id: 1, taxa: 12 });
+    responderConta(8988);
     await fixture.whenStable();
 
     expect(fixture.nativeElement.querySelector('app-alerta').textContent).toContain('sucesso');
+    expect(fixture.nativeElement.querySelector('app-resumo-conta').textContent).toContain('8,988');
   });
 
   it('deve exibir o alerta quando não houver taxa aplicável', async () => {

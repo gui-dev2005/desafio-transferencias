@@ -1,6 +1,7 @@
 package com.guilherme.agendamento.transferencia.application.usecase;
 
 import com.guilherme.agendamento.shared.exception.RegraNegocioException;
+import com.guilherme.agendamento.transferencia.application.port.ContaGateway;
 import com.guilherme.agendamento.transferencia.application.port.TransferenciaRepository;
 import com.guilherme.agendamento.transferencia.domain.exception.TaxaNaoAplicavelException;
 import com.guilherme.agendamento.transferencia.domain.model.Conta;
@@ -16,6 +17,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -35,16 +37,20 @@ class AgendarTransferenciaTest {
     @Mock
     private TransferenciaRepository repository;
 
+    @Mock
+    private ContaGateway contas;
+
     private AgendarTransferencia agendarTransferencia;
 
     @BeforeEach
     void setUp() {
         Clock clock = Clock.fixed(Instant.parse("2026-12-23T12:00:00Z"), ZoneId.of("America/Sao_Paulo"));
-        agendarTransferencia = new AgendarTransferencia(repository, clock);
+        agendarTransferencia = new AgendarTransferencia(repository, contas, clock);
     }
 
     @Test
     void deveAgendarComTaxaCalculada() {
+        saldoDaOrigem("1012.00");
         when(repository.salvar(any())).thenAnswer(chamada -> chamada.getArgument(0));
 
         Transferencia resultado = agendarTransferencia.executar(ORIGEM, DESTINO, VALOR, HOJE.plusDays(5));
@@ -52,6 +58,26 @@ class AgendarTransferenciaTest {
         assertEquals(0, new BigDecimal("12.00").compareTo(resultado.getTaxa()));
         assertEquals(HOJE, resultado.getDataAgendamento());
         verify(repository).salvar(any());
+    }
+
+    @Test
+    void naoDeveAgendarSemSaldoParaATaxa() {
+        saldoDaOrigem("1011.99");
+
+        assertThrows(RegraNegocioException.class,
+                () -> agendarTransferencia.executar(ORIGEM, DESTINO, VALOR, HOJE.plusDays(5)));
+
+        verify(repository, never()).salvar(any());
+    }
+
+    @Test
+    void naoDeveAgendarParaContaInexistente() {
+        when(contas.existe(DESTINO)).thenReturn(false);
+
+        assertThrows(RegraNegocioException.class,
+                () -> agendarTransferencia.executar(ORIGEM, DESTINO, VALOR, HOJE.plusDays(5)));
+
+        verify(repository, never()).salvar(any());
     }
 
     @Test
@@ -76,5 +102,11 @@ class AgendarTransferenciaTest {
                 () -> agendarTransferencia.executar(ORIGEM, ORIGEM, VALOR, HOJE.plusDays(5)));
 
         verify(repository, never()).salvar(any());
+    }
+
+    private void saldoDaOrigem(String saldo) {
+        when(contas.existe(DESTINO)).thenReturn(true);
+        when(contas.bloquearEBuscarSaldoInicial(ORIGEM)).thenReturn(new BigDecimal(saldo));
+        when(repository.listarPorConta(ORIGEM)).thenReturn(List.of());
     }
 }

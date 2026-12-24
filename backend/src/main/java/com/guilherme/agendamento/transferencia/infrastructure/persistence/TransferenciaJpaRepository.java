@@ -6,5 +6,5 @@ import java.util.List;
 
 public interface TransferenciaJpaRepository extends JpaRepository<TransferenciaEntity, Long> {
 
-    List<TransferenciaEntity> findAllByOrderByIdDesc();
+    List<TransferenciaEntity> findAllByContaOrigemOrContaDestinoOrderByIdDesc(String contaOrigem, String contaDestino);
 }
