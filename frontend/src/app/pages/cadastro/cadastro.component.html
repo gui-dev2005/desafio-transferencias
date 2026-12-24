@@ -1,0 +1,69 @@
+<section class="cartao cartao-estreito">
+  <h1>Criar conta</h1>
+  <p class="descricao">O número da conta é gerado na hora, com saldo inicial de R$ 10.000,00.</p>
+
+  @if (erro(); as mensagem) {
+    <app-alerta [mensagem]="mensagem" (fechar)="erro.set(null)" />
+  }
+
+  <form [formGroup]="form" (ngSubmit)="cadastrar()" novalidate>
+    <div class="campo">
+      <label for="nome">Nome</label>
+      <input
+        id="nome"
+        type="text"
+        maxlength="100"
+        autocomplete="name"
+        formControlName="nome"
+        [attr.aria-invalid]="campoInvalido('nome')"
+        aria-describedby="erroNome"
+      />
+      <small id="erroNome" class="erro">
+        @if (campoInvalido('nome')) {
+          Informe seu nome
+        }
+      </small>
+    </div>
+
+    <div class="campo">
+      <label for="email">E-mail</label>
+      <input
+        id="email"
+        type="email"
+        autocomplete="username"
+        formControlName="email"
+        [attr.aria-invalid]="campoInvalido('email')"
+        aria-describedby="erroEmail"
+      />
+      <small id="erroEmail" class="erro">
+        @if (campoInvalido('email')) {
+          Informe um e-mail válido
+        }
+      </small>
+    </div>
+
+    <div class="campo">
+      <label for="senha">Senha</label>
+      <input
+        id="senha"
+        type="password"
+        maxlength="72"
+        autocomplete="new-password"
+        formControlName="senha"
+        [attr.aria-invalid]="campoInvalido('senha')"
+        aria-describedby="erroSenha"
+      />
+      <small id="erroSenha" class="erro">
+        @if (campoInvalido('senha')) {
+          A senha deve ter pelo menos 8 caracteres
+        }
+      </small>
+    </div>
+
+    <button type="submit" class="botao" [disabled]="enviando()">
+      {{ enviando() ? 'Criando...' : 'Criar conta' }}
+    </button>
+  </form>
+
+  <p class="rodape">Já tem conta? <a routerLink="/login">Entrar</a></p>
+</section>

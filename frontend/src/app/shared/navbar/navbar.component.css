@@ -40,3 +40,14 @@ a.ativo {
   color: var(--cor-primaria);
   font-weight: 600;
 }
+
+button {
+  margin-left: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #ffffff;
+  border-radius: 6px;
+  background: transparent;
+  color: #ffffff;
+  font: inherit;
+  cursor: pointer;
+}

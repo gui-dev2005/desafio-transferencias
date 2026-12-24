@@ -1,0 +1,10 @@
+<dl class="resumo">
+  <div>
+    <dt>Sua conta</dt>
+    <dd>{{ resumo()?.conta ?? '—' }}</dd>
+  </div>
+  <div>
+    <dt>Saldo disponível</dt>
+    <dd>{{ (resumo()?.saldo | currency: 'BRL') ?? '—' }}</dd>
+  </div>
+</dl>

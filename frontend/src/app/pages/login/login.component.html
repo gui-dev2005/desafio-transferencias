@@ -1,0 +1,50 @@
+<section class="cartao cartao-estreito">
+  <h1>Entrar</h1>
+  <p class="descricao">Acesse sua conta para agendar transferências.</p>
+
+  @if (erro(); as mensagem) {
+    <app-alerta [mensagem]="mensagem" (fechar)="erro.set(null)" />
+  }
+
+  <form [formGroup]="form" (ngSubmit)="entrar()" novalidate>
+    <div class="campo">
+      <label for="email">E-mail</label>
+      <input
+        id="email"
+        type="email"
+        autocomplete="username"
+        formControlName="email"
+        [attr.aria-invalid]="campoInvalido('email')"
+        aria-describedby="erroEmail"
+      />
+      <small id="erroEmail" class="erro">
+        @if (campoInvalido('email')) {
+          Informe um e-mail válido
+        }
+      </small>
+    </div>
+
+    <div class="campo">
+      <label for="senha">Senha</label>
+      <input
+        id="senha"
+        type="password"
+        autocomplete="current-password"
+        formControlName="senha"
+        [attr.aria-invalid]="campoInvalido('senha')"
+        aria-describedby="erroSenha"
+      />
+      <small id="erroSenha" class="erro">
+        @if (campoInvalido('senha')) {
+          Informe a senha
+        }
+      </small>
+    </div>
+
+    <button type="submit" class="botao" [disabled]="enviando()">
+      {{ enviando() ? 'Entrando...' : 'Entrar' }}
+    </button>
+  </form>
+
+  <p class="rodape">Não tem conta? <a routerLink="/cadastro">Criar conta</a></p>
+</section>

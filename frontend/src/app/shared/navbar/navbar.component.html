@@ -2,9 +2,16 @@
   <div class="navbar-conteudo">
     <span class="titulo">Transferências</span>
 
-    <nav aria-label="Navegação principal">
-      <a routerLink="/agendamento" routerLinkActive="ativo" ariaCurrentWhenActive="page">Agendar</a>
-      <a routerLink="/extrato" routerLinkActive="ativo" ariaCurrentWhenActive="page">Extrato</a>
-    </nav>
+    @if (sessao(); as usuario) {
+      <nav aria-label="Navegação principal">
+        <a routerLink="/agendamento" routerLinkActive="ativo" ariaCurrentWhenActive="page">Agendar</a>
+        <a routerLink="/extrato" routerLinkActive="ativo" ariaCurrentWhenActive="page">Extrato</a>
+      </nav>
+
+      <div>
+        <span>Olá, {{ usuario.nome }}</span>
+        <button type="button" (click)="sair()">Sair</button>
+      </div>
+    }
   </div>
 </header>
