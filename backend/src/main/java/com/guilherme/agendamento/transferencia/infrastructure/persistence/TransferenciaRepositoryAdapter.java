@@ -7,6 +7,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Repository
@@ -19,6 +21,13 @@ public class TransferenciaRepositoryAdapter implements TransferenciaRepository {
     public Transferencia salvar(Transferencia transferencia) {
         return jpaRepository.save(TransferenciaEntity.de(transferencia)).paraModel();
     }
+
+    @Override
+public Optional<Transferencia> buscarPorChave(Conta contaOrigem, UUID chave) {
+    return jpaRepository
+            .findByContaOrigemAndChaveIdempotencia(contaOrigem.getNumero(), chave.toString())
+            .map(TransferenciaEntity::paraModel);
+}
 
     @Override
     public List<Transferencia> listarPorConta(Conta conta) {

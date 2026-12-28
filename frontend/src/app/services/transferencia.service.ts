@@ -17,9 +17,11 @@ export class TransferenciaService {
   private readonly http = inject(HttpClient);
   private readonly url = `${API_URL}/transferencias`;
 
-  agendar(request: TransferenciaRequest): Observable<Transferencia> {
-    return this.http.post<Transferencia>(this.url, request);
-  }
+  agendar(request: TransferenciaRequest, chave: string): Observable<Transferencia> {
+  return this.http.post<Transferencia>(this.url, request, {
+    headers: { 'Idempotency-Key': chave },
+  });
+}
 
   simular(request: SimulacaoRequest): Observable<Simulacao> {
     return this.http.post<Simulacao>(`${this.url}/simulacao`, request);
