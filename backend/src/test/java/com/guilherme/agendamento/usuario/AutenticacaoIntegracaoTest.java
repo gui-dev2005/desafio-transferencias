@@ -14,6 +14,13 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
+
+import java.time.Duration;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
 @SpringBootTest(properties = "app.demo.senha=senha-de-teste")
 @AutoConfigureMockMvc
 class AutenticacaoIntegracaoTest {
@@ -22,6 +29,17 @@ class AutenticacaoIntegracaoTest {
 
     @Autowired
     private MockMvc mockMvc;
+
+    @Autowired
+    private JwtDecoder jwtDecoder;
+
+    @Test
+    void deveGerarTokenValidoPor15Minutos() throws Exception {
+        String resposta = login("senha-de-teste").andReturn().getResponse().getContentAsString();
+        Jwt jwt = jwtDecoder.decode(JsonPath.read(resposta, "$.token"));
+
+        assertEquals(Duration.ofMinutes(15), Duration.between(jwt.getIssuedAt(), jwt.getExpiresAt()));
+    }
 
     @Test
     void deveAcessarAApiComOTokenDoLogin() throws Exception {
