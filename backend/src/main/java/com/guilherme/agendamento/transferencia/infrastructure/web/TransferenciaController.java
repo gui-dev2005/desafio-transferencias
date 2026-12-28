@@ -14,6 +14,7 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
@@ -23,6 +24,7 @@ import javax.validation.Valid;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/transferencias")
@@ -36,12 +38,14 @@ public class TransferenciaController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public TransferenciaResponse agendar(@Parameter(hidden = true) @AuthenticationPrincipal Jwt jwt,
+            @RequestHeader("Idempotency-Key") UUID chave,
             @Valid @RequestBody TransferenciaRequest request) {
         Transferencia transferencia = agendarTransferencia.executar(
                 contaLogada(jwt),
                 new Conta(request.getContaDestino()),
                 request.getValor(),
-                request.getDataTransferencia());
+                request.getDataTransferencia(),
+                chave);
 
         return TransferenciaResponse.de(transferencia);
     }

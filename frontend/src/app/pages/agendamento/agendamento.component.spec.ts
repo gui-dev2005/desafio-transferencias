@@ -77,7 +77,7 @@ describe('AgendamentoComponent', () => {
     expect(fixture.nativeElement.querySelector('app-resumo-conta').textContent).toContain('8,988');
   });
 
-  it('deve exibir o alerta quando não houver taxa aplicável', async () => {
+    it('deve exibir o alerta quando não houver taxa aplicável', async () => {
     preencherFormulario();
     await enviar();
 
@@ -92,5 +92,26 @@ describe('AgendamentoComponent', () => {
     expect(fixture.nativeElement.querySelector('app-alerta').textContent).toContain(
       'Não há taxa aplicável',
     );
+  });
+
+  it('deve repetir a chave ao reenviar os mesmos dados e trocá-la quando mudarem', async () => {
+    preencherFormulario();
+
+    const enviarComFalha = async (): Promise<string | null> => {
+      await enviar();
+      const requisicao = http.expectOne(url);
+      requisicao.error(new ProgressEvent('error'));
+      await fixture.whenStable();
+      return requisicao.request.headers.get('Idempotency-Key');
+    };
+
+    const primeira = await enviarComFalha();
+    const reenvio = await enviarComFalha();
+    preencher('valor', '2000');
+    const alterada = await enviarComFalha();
+
+    expect(primeira).toBeTruthy();
+    expect(reenvio).toBe(primeira);
+    expect(alterada).not.toBe(primeira);
   });
 });

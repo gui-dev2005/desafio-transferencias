@@ -31,6 +31,7 @@ export class AgendamentoComponent {
   private readonly service = inject(TransferenciaService);
   private readonly locale = inject(LOCALE_ID);
   private readonly resumoConta = viewChild.required(ResumoContaComponent);
+  private chave = crypto.randomUUID();
 
   protected readonly hoje = formatDate(new Date(), 'yyyy-MM-dd', this.locale);
   protected readonly enviando = signal(false);
@@ -51,6 +52,10 @@ export class AgendamentoComponent {
 
   constructor() {
     const { valor, dataTransferencia } = this.form.controls;
+
+    this.form.valueChanges
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => (this.chave = crypto.randomUUID()));
 
     merge(valor.valueChanges, dataTransferencia.valueChanges)
       .pipe(
@@ -73,7 +78,7 @@ export class AgendamentoComponent {
     this.enviando.set(true);
 
     this.service
-      .agendar(this.form.getRawValue() as TransferenciaRequest)
+      .agendar(this.form.getRawValue() as TransferenciaRequest, this.chave)
       .pipe(finalize(() => this.enviando.set(false)))
       .subscribe({
         next: (transferencia) => {
@@ -84,6 +89,7 @@ export class AgendamentoComponent {
           });
           this.form.reset();
           this.resumoConta().atualizar();
+
         },
         error: (erro: HttpErrorResponse) =>
           this.alerta.set({ tipo: 'erro', mensagem: mensagemDeErro(erro) }),

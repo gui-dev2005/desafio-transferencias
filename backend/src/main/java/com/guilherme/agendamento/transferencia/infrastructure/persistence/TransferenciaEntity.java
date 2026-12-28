@@ -13,11 +13,15 @@ import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.Table;
+import javax.persistence.UniqueConstraint;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.UUID;
 
 @Entity
-@Table(name = "transferencias")
+@Table(name = "transferencias", uniqueConstraints = @UniqueConstraint(name = "uk_transferencia_chave", columnNames = {
+        "conta_origem", "chave_idempotencia" }))
 @Builder
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
@@ -45,6 +49,9 @@ public class TransferenciaEntity {
     @Column(name = "data_agendamento", nullable = false)
     private LocalDate dataAgendamento;
 
+    @Column(name = "chave_idempotencia", nullable = false, length = 36)
+    private String chaveIdempotencia;
+
     public static TransferenciaEntity de(Transferencia transferencia) {
         return TransferenciaEntity.builder()
                 .id(transferencia.getId())
@@ -54,6 +61,7 @@ public class TransferenciaEntity {
                 .taxa(transferencia.getTaxa())
                 .dataTransferencia(transferencia.getDataTransferencia())
                 .dataAgendamento(transferencia.getDataAgendamento())
+                .chaveIdempotencia(transferencia.getChaveIdempotencia().toString())
                 .build();
     }
 
@@ -66,6 +74,7 @@ public class TransferenciaEntity {
                 .taxa(taxa)
                 .dataTransferencia(dataTransferencia)
                 .dataAgendamento(dataAgendamento)
+                .chaveIdempotencia(UUID.fromString(chaveIdempotencia))
                 .build();
     }
 }

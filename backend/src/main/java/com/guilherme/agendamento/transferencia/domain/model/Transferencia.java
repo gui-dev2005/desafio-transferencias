@@ -5,6 +5,7 @@ import lombok.Getter;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.UUID;
 
 @Getter
 @Builder
@@ -17,6 +18,7 @@ public class Transferencia {
     private final BigDecimal taxa;
     private final LocalDate dataTransferencia;
     private final LocalDate dataAgendamento;
+    private final UUID chaveIdempotencia;
 
     public BigDecimal getTotal() {
     return valor.add(taxa);
@@ -39,5 +41,11 @@ public BigDecimal impactoNoSaldo(Conta conta, LocalDate hoje) {
 
 private boolean jaOcorreu(LocalDate hoje) {
     return !dataTransferencia.isAfter(hoje);
+}
+
+public boolean temMesmosDados(Conta destino, BigDecimal outroValor, LocalDate outraData) {
+    return contaDestino.equals(destino)
+            && valor.compareTo(outroValor) == 0
+            && dataTransferencia.equals(outraData);
 }
 }
